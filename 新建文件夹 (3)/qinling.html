@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秦岭野生动物识别保护智能体</title>
+<style>
+  :root{
+    --green-900:#14351f; --green-700:#2c6e3f; --green-600:#3a8a52; --green-100:#e7f3ea;
+    --bg:#f4f8f2; --card:#ffffff; --text:#1f2d22; --muted:#5f7366; --line:#dbe8dd;
+    --red:#c0392b; --orange:#d97a18; --blue:#2b6cb0; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  /* Hero */
+  header.hero{background:linear-gradient(135deg,var(--green-900),var(--green-700) 60%,var(--green-600));color:#fff;padding:34px 0 26px}
+  header.hero h1{font-size:26px;letter-spacing:1px;display:flex;align-items:center;gap:10px}
+  header.hero .sub{margin-top:8px;opacity:.92;font-size:15px}
+  .intro{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:var(--radius);padding:14px 16px;font-size:14.5px}
+  /* Layout */
+  main.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;padding:22px 0}
+  @media(max-width:900px){main.layout{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 14px rgba(20,53,31,.06)}
+  .panel h2{font-size:17px;padding:16px 18px 0;color:var(--green-900)}
+  /* Chat */
+  .chat-box{display:flex;flex-direction:column;height:560px}
+  .messages{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+  .msg{max-width:82%;display:flex;flex-direction:column;gap:6px}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg.bot{align-self:flex-start;align-items:flex-start}
+  .bubble{padding:11px 14px;border-radius:14px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .msg.user .bubble{background:var(--green-600);color:#fff;border-bottom-right-radius:4px}
+  .msg.bot .bubble{background:var(--green-100);color:var(--text);border-bottom-left-radius:4px}
+  .bubble img{max-width:220px;border-radius:10px;margin-top:6px;display:block}
+  .meta{font-size:12px;color:var(--muted)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;color:#fff;border-radius:999px;padding:1px 10px;margin-left:6px}
+  .badge.l1{background:var(--red)} .badge.l2{background:var(--orange)} .badge.l3{background:var(--blue)}
+  .sp-title{font-weight:700;font-size:15.5px;color:var(--green-900)}
+  .sp-row{font-size:14px}
+  .sp-row b{color:var(--green-700)}
+  .chips{padding:0 18px 10px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--green-600);background:#fff;color:var(--green-700);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+  .chip:hover{background:var(--green-100)}
+  .input-row{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line)}
+  .input-row input[type=text]{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px;outline:none}
+  .input-row input[type=text]:focus{border-color:var(--green-600)}
+  .btn{border:none;border-radius:12px;padding:11px 16px;font-size:14px;cursor:pointer}
+  .btn.send{background:var(--green-700);color:#fff}
+  .btn.upload{background:var(--green-100);color:var(--green-900);position:relative;overflow:hidden}
+  .btn.upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 18px}
+  @media(max-width:520px){.gallery{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .card .thumb{font-size:30px;text-align:center;padding:6px 0}
+  .card .thumb img{max-width:100%;height:88px;object-fit:cover;border-radius:10px}
+  .card .name{font-weight:700;font-size:14.5px;margin-top:4px;display:flex;align-items:center;flex-wrap:wrap}
+  .card .desc{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .tips{margin:18px;padding:16px 18px}
+  .tips h2{padding:0 0 10px}
+  .tips ul{padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+  footer{padding:20px 0 30px;text-align:center;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>🌿 秦岭野生动物识别保护智能体</h1>
+    <div class="sub">识别物种 · 科普习性 · 守护秦岭精灵</div>
+    <div class="intro">你好👋，我是秦岭野生动物识别保护智能体。你可以上传动物照片，或直接告诉我动物名称，我帮你识别物种、介绍习性、保护级别以及野外保护注意事项。</div>
+  </div>
+</header>
+<div class="wrap">
+<main class="layout">
+  <!-- 对话面板 -->
+  <section class="panel chat-box">
+    <h2>💬 智能体对话</h2>
+    <div class="messages" id="messages"></div>
+    <div class="chips" id="chips"></div>
+    <div class="input-row">
+      <label class="btn upload">📷 上传图片<input type="file" id="fileInput" accept="image/*"></label>
+      <input type="text" id="textInput" placeholder="输入动物名称或问题，如：大熊猫、野外遇到怎么办">
+      <button class="btn send" id="sendBtn">发送</button>
+    </div>
+  </section>
+  <!-- 图鉴 + 须知 -->
+  <aside>
+    <section class="panel">
+      <h2>🦌 秦岭物种图鉴</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+    <section class="panel tips" style="margin-top:20px">
+      <h2>🛡️ 保护须知</h2>
+      <ul>
+        <li>野外遇到野生动物请保持距离，<b>不投喂、不追逐、不惊扰、不近距离合影</b>，不要捡拾幼崽。</li>
+        <li>发现受伤、迷途的野生动物不要自行处置，记录地点与情况，联系当地林草主管部门、自然保护区管理机构，或拨打 <b>12345</b> 求助。</li>
+        <li>不购买、不饲养野生动物及其制品；发现非法捕猎、交易行为及时举报。</li>
+        <li>保护栖息地：不毁林开荒、不随意丢弃垃圾、不污染水源。</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+</div>
+<footer class="wrap">
+  本页面为课程实验演示，物种信息整理自公开科普资料；图片识别演示以名称与文字描述匹配为准。
+</footer>
+<script>
+const SPECIES = [
+  {
+    name:"大熊猫", alias:["大熊猫","秦岭大熊猫","国宝"], latin:"Ailuropoda melanoleuca",
+    level:"一级", cls:"l1", emoji:"🐼",
+    habitat:"秦岭海拔1000–3000米箭竹林与针阔混交林；秦岭亚种头圆脸胖，存在罕见棕白色个体（如“七仔”）。",
+    diet:"主食箭竹等竹类，兼食果实；独居，随季节垂直迁移。",
+    note:"野生种群稳定，是生物多样性保护的旗舰物种。",
+    img:"https://aka.doubaocdn.com/l/6CEW5s0Om7"
+  },
+  {
+    name:"川金丝猴", alias:["金丝猴","川金丝猴","仰鼻猴"], latin:"Rhinopithecus roxellana",
+    level:"一级", cls:"l1", emoji:"🐒",
+    habitat:"海拔2000–2800米针阔混交林；群居，具有重层社会结构；蓝脸仰鼻，金黄色长毛。",
+    diet:"野果、嫩芽、树叶、树皮。",
+    note:"森林健康度的重要指示物种，受严格保护。",
+    img:"https://aka.doubaocdn.com/l/XQQOMp9Aqs"
+  },
+  {
+    name:"秦岭羚牛", alias:["羚牛","金毛扭角羚","白羊","扭角羚"], latin:"Budorcas bedfordi",
+    level:"一级", cls:"l1", emoji:"🐂",
+    habitat:"高山草甸与岩壁地带；头如马、角似鹿、蹄如牛、尾似驴，大型食草动物，集群活动。",
+    diet:"草本、苔藓、灌木枝叶。",
+    note:"秦岭“四宝”之一，属国家一级重点保护野生动物。",
+    img:"https://aka.doubaocdn.com/l/KIdEYRXf8o"
+  },
+  {
+    name:"朱鹮", alias:["朱鹮","朱鹭","红朱鹭"], latin:"Nipponia nippon",
+    level:"一级", cls:"l1", emoji:"🦩",
+    habitat:"洁净水田、河流湿地与邻水林地；体羽洁白、翅枕淡粉红，喙与脚鲜红。",
+    diet:"小鱼、虾蟹、昆虫等水生小动物。",
+    note:"1981年在陕西洋县重新发现7只，经保护种群突破万只，是濒危物种保护的经典案例。",
+    img:"https://aka.doubaocdn.com/l/51acascNAd"
+  },
+  {
+    name:"林麝", alias:["林麝","獐子"], latin:"Moschus berezovskii",
+    level:"一级", cls:"l1", emoji:"🦌",
+    habitat:"针阔混交林与灌丛；小型鹿类，耳大直立，雄性有獠牙、无角，尾短，晨昏活动，嗅觉听觉灵敏。",
+    diet:"树叶、嫩芽、苔藓、地衣。",
+    note:"曾因麝香遭非法猎捕，现为国家一级重点保护野生动物。",
+    img:""
+  },
+  {
+    name:"豹猫", alias:["豹猫","野猫","山猫"], latin:"Prionailurus bengalensis",
+    level:"二级", cls:"l2", emoji:"🐱",
+    habitat:"山地森林、灌丛与近林农田；体型似家猫，通体布满斑点与斑纹，尾有环纹，夜行性，善攀爬。",
+    diet:"小型兽类、鸟类、两栖爬行类及昆虫。",
+    note:"国家二级重点保护野生动物，请勿当作家猫捕捉或饲养。",
+    img:""
+  },
+  {
+    name:"红腹锦鸡", alias:["红腹锦鸡","金鸡"], latin:"Chrysolophus pictus",
+    level:"二级", cls:"l2", emoji:"🐓",
+    habitat:"阔叶林、灌丛与竹丛；雄鸟羽色艳丽，头顶金黄色羽冠，腹羽绯红；地栖，善奔走，短距离飞行。",
+    diet:"植物种子、果实、嫩芽及昆虫。",
+    note:"国家二级重点保护野生动物。",
+    img:""
+  },
+  {
+    name:"中华鬣羚", alias:["鬣羚","中华鬣羚","苏门羚","四不像"], latin:"Capricornis sumatraensis",
+    level:"二级", cls:"l2", emoji:"🐐",
+    habitat:"高山悬崖与灌丛林地；外形似羊似羚，耳长而尖，颈背有鬣毛，善于在陡峭地形攀爬跳跃。",
+    diet:"草本、树叶、嫩芽。",
+    note:"国家二级重点保护野生动物。",
+    img:""
+  },
+  {
+    name:"黑熊", alias:["黑熊","月熊","黑瞎子"], latin:"Ursus thibetanus",
+    level:"二级", cls:"l2", emoji:"🐻",
+    habitat:"山地森林；体毛黑色，胸前常有白色新月形斑；杂食，冬季有冬眠习性。",
+    diet:"果实、坚果、蜂蜜、昆虫及小型动物。",
+    note:"国家二级重点保护野生动物，野外偶遇请立即远离并告知护林人员。",
+    img:""
+  },
+  {
+    name:"毛冠鹿", alias:["毛冠鹿"], latin:"Elaphodus cephalophus",
+    level:"三有", cls:"l3", emoji:"🦌",
+    habitat:"常绿阔叶林与灌丛；小型鹿类，额顶有一簇黑色冠毛，雄性有短角与獠牙，隐蔽胆怯，晨昏活动。",
+    diet:"嫩叶、芽、果实。",
+    note:"属“三有”保护动物（国家保护的有益的或者有重要生态、科学、社会价值的陆生野生动物）。",
+    img:""
+  }
+];
+const CHIPS = ["大熊猫","川金丝猴","秦岭羚牛","朱鹮","野外遇到野生动物怎么办"];
+const TIPS_KEYS = ["遇到","受伤","救助","投喂","举报","保护","野外","怎么办","靠近","惊扰"];
+const REDIRECT_KEYS = ["垃圾分类","垃圾","海洋","海水","海鲜"];
+const messagesEl = document.getElementById("messages");
+const galleryEl = document.getElementById("gallery");
+const chipsEl = document.getElementById("chips");
+const textInput = document.getElementById("textInput");
+const fileInput = document.getElementById("fileInput");
+function levelBadge(level, cls){ return `<span class="badge ${cls}">国家${level}保护动物</span>`; }
+function addMessage(role, html, imageUrl){
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  let imgHtml = imageUrl ? `<img src="${imageUrl}" alt="上传图片">` : "";
+  div.innerHTML = `<div class="bubble">${imgHtml}${html}</div>`;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
+}
+function speciesCardHTML(s){
+  const thumb = s.img
+    ? `<img src="${s.img}" alt="${s.name}" onerror="this.style.display='none';this.parentNode.textContent='${s.emoji}'">`
+    : s.emoji;
+  return `<div class="card">
+    <div class="thumb">${thumb}</div>
+    <div class="name">${s.name}${levelBadge(s.level,s.cls)}</div>
+    <div class="desc">${s.habitat.slice(0,40)}……</div>
+  </div>`;
+}
+function renderGallery(){ galleryEl.innerHTML = SPECIES.map(speciesCardHTML).join(""); }
+function renderChips(){
+  chipsEl.innerHTML = CHIPS.map(c => `<button class="chip">${c}</button>`).join("");
+  chipsEl.querySelectorAll(".chip").forEach(btn=>{
+    btn.addEventListener("click",()=>{ textInput.value = btn.textContent; sendMessage(); });
+  });
+}
+function matchSpecies(text){
+  return SPECIES.find(s => s.alias.some(a => text.includes(a)) || text.includes(s.latin));
+}
+function speciesReply(s){
+  return `<div class="sp-title">${s.name} ${levelBadge(s.level,s.cls)}</div>
+    <div class="sp-row"><b>学名：</b>${s.latin}</div>
+    <div class="sp-row"><b>栖息地：</b>${s.habitat}</div>
+    <div class="sp-row"><b>食性与习性：</b>${s.diet}</div>
+    <div class="sp-row"><b>保护现状：</b>${s.note}</div>`;
+}
+function tipsReply(){
+  return `🛡️ 野外保护须知：
+1. 遇到野生动物保持距离，不投喂、不追逐、不惊扰、不近距离合影，不要捡拾幼崽。
+2. 发现受伤、迷途的野生动物不要自行处置，记录地点与情况，联系当地林草主管部门、自然保护区管理机构，或拨打 12345 求助。
+3. 不购买、不饲养野生动物及其制品；发现非法捕猎、交易行为及时举报。
+4. 保护栖息地：不毁林开荒、不丢弃垃圾、不污染水源。`;
+}
+function botReply(text){
+  const t = text.trim();
+  if(/^(你好|您好|hi|hello|在吗|嗨)/i.test(t)){
+    return "你好👋！我是秦岭野生动物识别保护智能体。可以告诉我动物名称，或点击下方快捷问题，了解秦岭代表性野生动物的习性与保护级别。";
+  }
+  if(REDIRECT_KEYS.some(k=>t.includes(k))){
+    return "我是专注秦岭野生动物识别与保护的智能体，暂时无法回答该问题，欢迎向我咨询秦岭野生动物相关内容。";
+  }
+  if(TIPS_KEYS.some(k=>t.includes(k)) && !matchSpecies(t)){
+    return tipsReply();
+  }
+  const sp = matchSpecies(t);
+  if(sp) return speciesReply(sp);
+  if(TIPS_KEYS.some(k=>t.includes(k))) return tipsReply();
+  return "抱歉，我暂未收录该物种的资料。目前我可以介绍大熊猫、川金丝猴、秦岭羚牛、朱鹮、林麝、豹猫、红腹锦鸡、中华鬣羚、黑熊、毛冠鹿等秦岭代表性野生动物，你可以点击下方快捷问题试试。";
+}
+function sendMessage(){
+  const text = textInput.value.trim();
+  if(!text) return;
+  addMessage("user", escapeHtml(text));
+  textInput.value = "";
+  setTimeout(()=>addMessage("bot", botReply(text)), 350);
+}
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+fileInput.addEventListener("change", ()=>{
+  const file = fileInput.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    addMessage("user", "（上传了一张照片）", e.target.result);
+    setTimeout(()=>addMessage("bot", "已收到照片。本演示页面基于物种名称 / 文字描述进行匹配；你可以补充描述动物的外形特征，或直接告诉我它的名字，我来为你介绍。"), 350);
+  };
+  reader.readAsDataURL(file);
+  fileInput.value = "";
+});
+document.getElementById("sendBtn").addEventListener("click", sendMessage);
+textInput.addEventListener("keydown", e=>{ if(e.key==="Enter") sendMessage(); });
+renderGallery();
+renderChips();
+addMessage("bot", "你好👋，我是秦岭野生动物识别保护智能体。你可以上传动物照片，或者直接告诉我动物名称，我帮你识别物种、介绍习性、保护级别以及野外保护注意事项。");
+</script>
+</body>
+</html>
